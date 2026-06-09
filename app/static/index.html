@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Invoicing Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- 0. LOGIN OVERLAY SCREEN -->
+    <div id="login-screen" class="login-overlay active">
+        <div class="login-card">
+            <div class="login-card-header">
+                <div class="login-brand">
+                    <div class="brand-logo">
+                        <i data-lucide="zap" class="logo-icon"></i>
+                    </div>
+                    <span class="brand-name">ApexInvoice</span>
+                </div>
+                <h2>Welcome Back</h2>
+                <p class="login-card-subtitle">Log in to access your invoicing dashboard</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="E.g. admin" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+                    <i data-lucide="log-in"></i> Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i data-lucide="zap" class="logo-icon"></i>
+                </div>
+                <span class="brand-name">ApexInvoice</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="invoices">
+                    <i data-lucide="file-text"></i>
+                    <span>Invoices</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="customers">
+                    <i data-lucide="users"></i>
+                    <span>Customers</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="products">
+                    <i data-lucide="shopping-bag"></i>
+                    <span>Products</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Theme" style="margin-bottom: 8px;">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                    <span class="theme-text">Light Mode</span>
+                </button>
+                <button id="logout-btn" class="theme-toggle-btn logout-btn" title="Sign Out">
+                    <i data-lucide="log-out"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Body Content -->
+        <main class="main-content">
+            <!-- Header/TopBar -->
+            <header class="topbar">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="topbar-actions">
+                    <div class="user-profile">
+                        <div class="avatar">AD</div>
+                        <span class="username">Administrator</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Active Content Container -->
+            <div class="content-body">
+                <!-- 1. DASHBOARD VIEW -->
+                <div id="tab-dashboard" class="tab-panel active">
+                    <div class="stats-grid">
+                        <div class="stat-card card-revenue">
+                            <div class="stat-icon"><i data-lucide="dollar-sign"></i></div>
+                            <div class="stat-details">
+                                <h3>Total Revenue</h3>
+                                <p class="stat-value" id="dash-total-revenue">$0.00</p>
+                            </div>
+                        </div>
+                        <div class="stat-card card-invoices">
+                            <div class="stat-icon"><i data-lucide="receipt"></i></div>
+                            <div class="stat-details">
+                                <h3>Total Invoices</h3>
+                                <p class="stat-value" id="dash-total-invoices">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card card-customers">
+                            <div class="stat-icon"><i data-lucide="users-2"></i></div>
+                            <div class="stat-details">
+                                <h3>Customers</h3>
+                                <p class="stat-value" id="dash-total-customers">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card card-products">
+                            <div class="stat-icon"><i data-lucide="package-check"></i></div>
+                            <div class="stat-details">
+                                <h3>Active Products</h3>
+                                <p class="stat-value" id="dash-total-products">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-panels-grid">
+                        <!-- Recent Invoices Panel -->
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h2>Recent Invoices</h2>
+                                <button class="btn btn-secondary btn-sm" onclick="switchTab('invoices')">View All</button>
+                            </div>
+                            <div class="panel-body">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Invoice ID</th>
+                                                <th>Customer</th>
+                                                <th>Amount</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dash-recent-invoices">
+                                            <!-- Dynamic entries -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions Panel -->
+                        <div class="panel-card quick-actions-panel">
+                            <div class="panel-header">
+                                <h2>Quick Actions</h2>
+                            </div>
+                            <div class="panel-body actions-vertical">
+                                <button class="btn btn-primary" onclick="openModal('modal-invoice')">
+                                    <i data-lucide="plus-circle"></i> Create New Invoice
+                                </button>
+                                <button class="btn btn-secondary" onclick="openModal('modal-customer')">
+                                    <i data-lucide="user-plus"></i> Add Customer
+                                </button>
+                                <button class="btn btn-secondary" onclick="openModal('modal-product')">
+                                    <i data-lucide="package-plus"></i> Add Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. INVOICES VIEW -->
+                <div id="tab-invoices" class="tab-panel">
+                    <div class="action-bar">
+                        <div class="search-box invisible">
+                            <!-- Empty spacer to align button -->
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('modal-invoice')">
+                            <i data-lucide="plus"></i> New Invoice
+                        </button>
+                    </div>
+
+                    <div class="panel-card mt-4">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Invoice ID</th>
+                                        <th>Customer Name</th>
+                                        <th>Email</th>
+                                        <th>Total Amount</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoices-table-body">
+                                    <!-- Invoices go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Pagination -->
+                        <div class="pagination" id="invoices-pagination">
+                            <!-- Pagination controls -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. CUSTOMERS VIEW -->
+                <div id="tab-customers" class="tab-panel">
+                    <div class="action-bar">
+                        <div class="search-box">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="customer-search-input" placeholder="Search customers name or email...">
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('modal-customer')">
+                            <i data-lucide="plus"></i> Add Customer
+                        </button>
+                    </div>
+
+                    <div class="panel-card mt-4">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer Name</th>
+                                        <th>Email</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table-body">
+                                    <!-- Customers go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="customers-pagination"></div>
+                    </div>
+                </div>
+
+                <!-- 4. PRODUCTS VIEW -->
+                <div id="tab-products" class="tab-panel">
+                    <div class="action-bar">
+                        <div class="search-box">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="product-search-input" placeholder="Search products...">
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('modal-product')">
+                            <i data-lucide="plus"></i> Add Product
+                        </button>
+                    </div>
+
+                    <div class="panel-card mt-4">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Product Name</th>
+                                        <th>Unit Price</th>
+                                        <th>Stock Quantity</th>
+                                        <th>Stock Status</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-table-body">
+                                    <!-- Products go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="products-pagination"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: CREATE INVOICE -->
+    <div id="modal-invoice" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>Create New Invoice</h2>
+                <button class="close-btn" onclick="closeModal('modal-invoice')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-invoice-form">
+                    <div class="form-group">
+                        <label for="inv-customer-select">Select Customer <span class="required">*</span></label>
+                        <select id="inv-customer-select" required>
+                            <option value="">-- Choose a Customer --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="invoice-items-builder-section">
+                        <div class="section-title-bar">
+                            <h3>Invoice Items</h3>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="addInvoiceItemRow()">
+                                <i data-lucide="plus"></i> Add Row
+                            </button>
+                        </div>
+                        
+                        <div class="invoice-items-rows-container" id="invoice-items-rows">
+                            <!-- Dynamic invoice item rows appear here -->
+                        </div>
+                        
+                        <div class="invoice-total-summary">
+                            <span class="total-label">Grand Total:</span>
+                            <span class="total-value" id="invoice-builder-total">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-invoice')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Invoice</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD CUSTOMER -->
+    <div id="modal-customer" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="customer-modal-title">Add Customer</h2>
+                <button class="close-btn" onclick="closeModal('modal-customer')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="customer-form">
+                    <input type="hidden" id="edit-customer-id">
+                    <div class="form-group">
+                        <label for="customer-name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="customer-name" placeholder="E.g. Jane Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="customer-email" placeholder="E.g. jane@company.com" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-customer')">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="customer-submit-btn">Save Customer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT PRODUCT -->
+    <div id="modal-product" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="product-modal-title">Add Product</h2>
+                <button class="close-btn" onclick="closeModal('modal-product')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <input type="hidden" id="edit-product-id">
+                    <div class="form-group">
+                        <label for="product-name">Product Name <span class="required">*</span></label>
+                        <input type="text" id="product-name" placeholder="E.g. Premium Subscription" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="product-price">Unit Price ($) <span class="required">*</span></label>
+                            <input type="number" id="product-price" step="0.01" min="0" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="product-qty">Stock Quantity <span class="required">*</span></label>
+                            <input type="number" id="product-qty" min="0" placeholder="0" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-product')">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="product-submit-btn">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INVOICE DETAILS -->
+    <div id="modal-invoice-details" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="detail-invoice-id">Invoice Details</h2>
+                <button class="close-btn" onclick="closeModal('modal-invoice-details')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="invoice-detail-grid">
+                    <div class="detail-card">
+                        <h4>Billed To</h4>
+                        <p class="detail-name" id="detail-customer-name">-</p>
+                        <p class="detail-email" id="detail-customer-email">-</p>
+                    </div>
+                    <div class="detail-card">
+                        <h4>Invoice Meta</h4>
+                        <p><strong>Status:</strong> <span class="badge badge-success">PAID</span></p>
+                        <p><strong>Grand Total:</strong> <span id="detail-grand-total" style="font-weight:700; color:var(--accent-color);">$0.00</span></p>
+                    </div>
+                </div>
+
+                <div class="detail-table-section mt-4">
+                    <h3>Line Items</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th>Unit Price</th>
+                                    <th>Qty</th>
+                                    <th class="text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detail-items-tbody">
+                                <!-- Invoice items loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-invoice-details')">Close</button>
+                <button type="button" class="btn btn-primary" id="detail-download-pdf-btn">
+                    <i data-lucide="download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App Logic script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
